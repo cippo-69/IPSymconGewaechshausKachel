@@ -1,5 +1,6 @@
 {
     "elements": [
+        { "type": "ValidationTextBox", "name": "TileTitle", "caption": "Überschrift in der Kachel (leer = keine)", "width": "400px" },
         { "type": "Label", "caption": "Bereiche: je Gewächshaus bzw. Beet ein Eintrag. Startzeiten als „HH:MM=Minuten“, mehrere mit Komma (z. B. 05:50=5, 06:00=15). Wochentage als Mo,Di,Mi,Do,Fr,Sa,So." },
         { "type": "List", "name": "Zones", "caption": "Bereiche", "add": true, "delete": true, "rowCount": 6, "changeOrder": true,
           "columns": [

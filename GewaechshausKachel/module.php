@@ -27,6 +27,7 @@ class GewaechshausKachel extends IPSModuleStrict
     public function Create(): void
     {
         parent::Create();
+        $this->RegisterPropertyString('TileTitle', 'Gewächshäuser und Bewässerung'); // Überschrift in der Kachel, leer = keine
         $this->RegisterPropertyString('Zones', '[]');
         $this->RegisterPropertyInteger('ForecastVar', 0);     // JSON MOSMIX (hourly: ts, prec)
         $this->RegisterPropertyInteger('RainVar', 0);         // Regensensor (bool)
@@ -102,7 +103,7 @@ class GewaechshausKachel extends IPSModuleStrict
 
     public function GetVisualizationTile(): string
     {
-        $initial = '<script>handleMessage(' . json_encode(json_encode($this->BuildState())) . ');</script>';
+        $initial = '<script>handleMessage(' . json_encode(json_encode((['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState()))) . ');</script>';
         return '<style id="w5d">' . $this->DesignCSS() . '</style>' . file_get_contents(__DIR__ . '/module.html') . $this->DesignScript() . $initial;
     }
 
@@ -770,7 +771,7 @@ class GewaechshausKachel extends IPSModuleStrict
 
     private function Push(): void
     {
-        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + $this->BuildState()));
+        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + (['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState())));
     }
 
     private function BuildState(): array

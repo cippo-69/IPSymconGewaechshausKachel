@@ -64,6 +64,14 @@ function handleMessage(data) {
 }
 function send(ident, value) { if (typeof requestAction === 'function') requestAction(ident, typeof value === 'object' ? JSON.stringify(value) : value); }
 function esc(t) { return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+// Überschrift statt Symcon-Kacheltitel (Titel und Vergrößern in den visuellen Einstellungen ausgeblendet).
+// Leere Eigenschaft „Überschrift“ = alter Abstand für den Symcon-Titel. In der kleinen Ansicht (compact) ohne Überschrift.
+function kt(s, el) {
+  var t = s && s.title ? String(s.title) : '', c = document.body.classList.contains('compact');
+  el.style.setProperty('--w5t-top', t ? (c ? '12px' : '16px') : '');
+  return t && !c ? '<div class="kt" style="font-family:\'Coolvetica\',\'Poppins\',Arial,sans-serif;font-size:18px;font-weight:700;line-height:1.2">' + esc(t) + '</div>' : '';
+}
 function n1(x) { return x === null || x === undefined ? '–' : (Math.round(x * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
 function n0(x) { return x === null || x === undefined ? '–' : Math.round(x); }
 function two(x) { return ('0' + x).slice(-2); }
@@ -110,13 +118,13 @@ function render() {
   theme();
   var small = window.innerHeight < SMALL_H;
   document.body.classList.toggle('compact', small);
-  if (!s.zones || !s.zones.length) { el.innerHTML = '<div class="hint">Keine Bereiche eingetragen.</div>'; return; }
+  if (!s.zones || !s.zones.length) { el.innerHTML = kt(s, el) + '<div class="hint">Keine Bereiche eingetragen.</div>'; return; }
   if (small) { renderSmall(s, el); return; }
   el.onclick = null;
   var h = weather(s) + '<div class="zones">';
   s.zones.forEach(function (z) { h += zone(z); });
   h += '</div>' + pump(s) + logCard(s);
-  el.innerHTML = h;
+  el.innerHTML = kt(s, el) + h;
   bind();
 }
 
@@ -128,7 +136,7 @@ function renderSmall(s, el) {
       + '<span class="dot sm ' + (st[1] === 'water' ? 'water' : z.auto ? 'ok' : '') + '" title="' + esc(st[0]) + '"></span>';
   });
   h += '</div><div class="sub">' + (r.ok ? 'Regen 24 h ' + n1(r.h24) + ' mm' : 'keine Regenprognose') + (r.raining ? ' · regnet' : '') + '</div>';
-  el.innerHTML = h;
+  el.innerHTML = kt(s, el) + h;
   el.onclick = s.detailId > 0 && typeof openObject === 'function' ? function () { try { openObject(s.detailId); } catch (e) { /* nichts */ } } : null;
 }
 
